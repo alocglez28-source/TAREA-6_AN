@@ -1,0 +1,1611 @@
+---
+title: "Tarea 6. Ecuaciones diferenciales ordinarias."
+author: "LUZ ALONDRA CARPIO GONZÁLEZ"
+lang: es
+format: 
+  html:
+    grid:
+      body-width: 1200px
+---
+
+Packages requeridos:
+
+```{python}
+#| code-fold: true
+
+import numpy as np
+import matplotlib.pyplot as plt
+import plotly.graph_objects as go
+from scipy import integrate
+```
+
+# Ejercicio 1
+
+La Ley de Enfriamiento de Newton establece que la tasa de enfriamiento de un objeto es proporcional a la diferencia de temperatura entre el objeto y su entorno. Supongamos que $t$ es el tiempo, $T$ es la temperatura del objeto, y $T_s$ es la temperatura del entorno. La siguiente ecuación diferencial describe la Ley de Newton:
+
+$$
+\frac{dT}{dt} = k(T - T_s),
+$$
+
+donde $k$ es una constante.
+
+Consideramos una taza de café a 95 °C en una habitación de 18 °C. Se sabe que el café se enfría a una razón de 2 °C/min cuando su temperatura es de 70 °C. Calcula el valor de la constante $k$ y brinda una gráfica de la solución de la ecuación diferencial.
+
+```{python}
+#| code-fold: true
+
+Ts = 18
+k = -2/(70-18)
+
+def f(t,T):
+    return k*(T-Ts)
+
+t0 = 0
+tf = 120
+t = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0,tf], [95], t_eval=t)
+
+plt.figure(figsize=(8,5))
+plt.plot(sol.t, sol.y[0], color="#f8830f", linewidth=2, label="T(t)")
+plt.axhline(Ts, color="black", linewidth=0.8, linestyle="--", label=f"Temp. entorno = {Ts}°C")
+plt.xlabel("Tiempo (min)")
+plt.ylabel("Temperatura (°C)")
+plt.title("Ley de Enfriamiento de Newton")
+plt.legend()
+plt.grid()
+plt.show()
+
+print("k =", k)
+```
+
+# Ejercicio 2
+
+Brinda una aproximación de la solución del siguiente problema con valor inicial.
+
+$$
+y' = t -ty, \qquad y(1)=0.
+$$
+
+```{python}
+#| code-fold: true
+
+def f(t,y):
+    return t - t*y
+
+t0 = 1
+tf = 5
+t = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0,tf], [0], t_eval=t)
+
+plt.figure(figsize=(8,5))
+plt.plot(sol.t, sol.y[0], color="#198b48", linewidth=2, label="y(t)")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("y(t)")
+plt.title(r"$y' = t - ty, \quad y(1)=0$")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+
+# Ejercicio 3
+
+Para la siguiente ecuación diferencial ordinaria de segundo orden con valores iniciales
+
+$$
+u''-3u'-1.5 u= 8\,sen(3t), \qquad u(1)=-0.5, u'(1)=1
+$$
+
+Escribe el respectivo sistema de ecuaciones diferenciales de primer orden considerando que $v=u'(t)$ (velocidad) y posteriormente brinda la solución del sistema por medio de las funciones $u(t)$ y $v(t)$
+
+Esta ecuación diferencial ordinaria
+
+```{python}
+#| code-fold: true
+
+def f(t, U):
+    u, v = U
+    return [v, 8*np.sin(3*t) + 3*v + 1.5*u]
+
+t0 = 1
+tf = 3
+s0 = [-0.5, 1]
+t_values = np.linspace(t0, tf, 200)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#f8830f", linewidth=2, label="u(t)")
+plt.plot(sol.t, sol.y[1], color="#198b48", linewidth=2, label="v(t) = u'(t)")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("u, v")
+plt.title(r"$u'' - 3u' - 1.5u = 8\sin(3t)$")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+<br>
+
+Para cada una de las ecuaciones diferenciales ordinarias de segundo y tercer orden con valores iniciales de los ejercicios 4 al 18, encuentra el respectivo sistema de primer orden y aproxima la solución, brinda gráficas de cada una de las funciones que resulten del sistema.
+
+# Ejercicio 4
+
+**Oscilador armónico simple**
+
+$$
+y'' + 4y = 0,\quad y(0) = 1,\ y'(0) = 0
+$$
+
+Hacemos el cambio de variable $v = y'$, entonces el sistema de primer orden es:
+
+$$
+\begin{cases}
+y' = v \\
+v' = -4y \\
+y(0) = 1, \quad v(0) = 0
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+def f(t, Y):
+    y, v = Y
+    return [v, -4*y]
+
+t0, tf = 0, 10
+s0 = [1, 0]
+t_values = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#f8830f", linewidth=2, label="y(t)")
+plt.plot(sol.t, sol.y[1], color="#198b48", linewidth=2, label="y'(t)")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("y, y'")
+plt.title(r"Oscilador armónico simple: $y'' + 4y = 0$")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+# Ejercicio 5
+
+**Oscilador amortiguado**
+
+$$
+y'' + 0.5y' + 4y = 0,\quad y(0) = 2,\ y'(0) = 0
+$$
+
+Hacemos el cambio de variable $v = y'$, entonces el sistema de primer orden es:
+
+$$
+\begin{cases}
+y' = v \\
+v' = -0.5v - 4y \\
+y(0) = 2, \quad v(0) = 0
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+def f(t, Y):
+    y, v = Y
+    return [v, -0.5*v - 4*y]
+
+t0, tf = 0, 10
+s0 = [2, 0]
+t_values = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#3274e4", linewidth=2, label="y(t)")
+plt.plot(sol.t, sol.y[1], color="#790c9b", linewidth=2, label="y'(t)")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("y, y'")
+plt.title(r"Oscilador amortiguado: $y'' + 0.5y' + 4y = 0$")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+# Ejercicio 6
+
+**Oscilador forzado**
+
+$$
+y'' + 2y' + y = \cos(t),\quad y(0) = 0,\ y'(0) = 1
+$$
+
+Hacemos el cambio de variable $v = y'$, entonces el sistema de primer orden es:
+
+$$
+\begin{cases}
+y' = v \\
+v' = \cos(t) - 2v - y \\
+y(0) = 0, \quad v(0) = 1
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+def f(t, Y):
+    y, v = Y
+    return [v, np.cos(t) - 2*v - y]
+
+t0, tf = 0, 20
+s0 = [0, 1]
+t_values = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#e4334a", linewidth=2, label="y(t)")
+plt.plot(sol.t, sol.y[1], color="#1ec4c4", linewidth=2, label="y'(t)")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("y, y'")
+plt.title(r"Oscilador forzado: $y'' + 2y' + y = \cos(t)$")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+
+# Ejercicio 7
+
+**Ecuación no lineal de segundo orden**
+
+$$
+y'' = -y^3 + \cos(t),\quad y(0) = 0,\ y'(0) = 0
+$$
+
+Hacemos el cambio de variable $v = y'$, entonces el sistema de primer orden es:
+
+$$
+\begin{cases}
+y' = v \\
+v' = -y^3 + \cos(t) \\
+y(0) = 0, \quad v(0) = 0
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+def f(t, Y):
+    y, v = Y
+    return [v, -y**3 + np.cos(t)]
+
+t0, tf = 0, 15
+s0 = [0, 0]
+t_values = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#f8830f", linewidth=2, label="y(t)")
+plt.plot(sol.t, sol.y[1], color="#198b48", linewidth=2, label="y'(t)")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("y, y'")
+plt.title(r"No lineal: $y'' = -y^3 + \cos(t)$")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+
+# Ejercicio 8
+
+**Amortiguamiento cuadrático**
+
+$$
+y'' + y'^2 + y = 0,\quad y(0) = 1,\ y'(0) = -1
+$$
+
+Hacemos el cambio de variable $v = y'$, entonces el sistema de primer orden es:
+
+$$
+\begin{cases}
+y' = v \\
+v' = -v^2 - y \\
+y(0) = 1, \quad v(0) = -1
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+def f(t, Y):
+    y, v = Y
+    return [v, -v**2 - y]
+
+t0, tf = 0, 15
+s0 = [1, -1]
+t_values = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#3274e4", linewidth=2, label="y(t)")
+plt.plot(sol.t, sol.y[1], color="#790c9b", linewidth=2, label="y'(t)")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("y, y'")
+plt.title(r"Amortiguamiento cuadrático: $y'' + y'^2 + y = 0$")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+# Ejercicio 9
+
+**Péndulo simple (no lineal)**
+
+$$
+\theta'' + \sin(\theta) = 0,\quad \theta(0) = \frac{\pi}{4},\ \theta'(0) = 0
+$$
+
+Hacemos el cambio de variable $\omega = \theta'$, entonces el sistema de primer orden es:
+
+$$
+\begin{cases}
+\theta' = \omega \\
+\omega' = -\sin(\theta) \\
+\theta(0) = \pi/4, \quad \omega(0) = 0
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+def f(t, Y):
+    theta, omega = Y
+    return [omega, -np.sin(theta)]
+
+t0, tf = 0, 20
+s0 = [np.pi/4, 0]
+t_values = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#e4334a", linewidth=2, label=r"$\theta(t)$")
+plt.plot(sol.t, sol.y[1], color="#1ec4c4", linewidth=2, label=r"$\omega(t) = \theta'(t)$")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel(r"$\theta$, $\omega$")
+plt.title(r"Péndulo simple: $\theta'' + \sin(\theta) = 0$")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+# Ejercicio 10
+
+**Circuito RLC**
+
+$$
+LQ'' + RQ' + \frac{1}{C}Q = V(t),\quad Q(0) = 0,\ Q'(0) = 0,\quad V(t) = \sin(t)
+$$
+
+Considera $L = 0.5$, $R = 2$ y $C = 5$ para este ejercicio.
+
+Hacemos el cambio de variable $I = Q'$, entonces el sistema de primer orden es:
+
+$$
+\begin{cases}
+Q' = I \\
+I' = \frac{1}{L}\left(V(t) - RI - \frac{Q}{C}\right) \\
+Q(0) = 0, \quad I(0) = 0
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+L, R, C = 0.5, 2, 5
+
+def f(t, Y):
+    Q, I = Y
+    return [I, (np.sin(t) - R*I - Q/C) / L]
+
+t0, tf = 0, 30
+s0 = [0, 0]
+t_values = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#f8830f", linewidth=2, label="Q(t) — Carga")
+plt.plot(sol.t, sol.y[1], color="#198b48", linewidth=2, label="I(t) = Q'(t) — Corriente")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("Q, I")
+plt.title(r"Circuito RLC: $LQ'' + RQ' + \frac{1}{C}Q = \sin(t)$")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+# Ejercicio 11
+
+**Ecuación de Bessel aproximada**
+
+$$
+x^2y'' + xy' + (x^2 - 1)y = 0,\quad y(1) = 0.5,\ y'(1) = -0.1
+$$
+
+Hacemos el cambio de variable $v = y'$, entonces el sistema de primer orden es:
+
+$$
+\begin{cases}
+y' = v \\
+v' = \frac{1}{x^2}\left(-(x^2-1)y - xv\right) \\
+y(1) = 0.5, \quad v(1) = -0.1
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+def f(x, Y):
+    y, v = Y
+    return [v, (-(x**2 - 1)*y - x*v) / x**2]
+
+t0, tf = 1, 10
+s0 = [0.5, -0.1]
+t_values = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#f8830f", linewidth=2, label="y(x)")
+plt.plot(sol.t, sol.y[1], color="#198b48", linewidth=2, label="y'(x)")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("x")
+plt.ylabel("y, y'")
+plt.title(r"Ecuación de Bessel: $x^2y'' + xy' + (x^2-1)y = 0$")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+# Ejercicio 12
+
+**No lineal con exponencial**
+
+$$
+y'' + y e^y = \sin(t),\quad y(0) = 0,\ y'(0) = 1
+$$
+
+Hacemos el cambio de variable $v = y'$, entonces el sistema de primer orden es:
+
+$$
+\begin{cases}
+y' = v \\
+v' = \sin(t) - ye^y \\
+y(0) = 0, \quad v(0) = 1
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+def f(t, Y):
+    y, v = Y
+    return [v, np.sin(t) - y*np.exp(y)]
+
+t0, tf = 0, 10
+s0 = [0, 1]
+t_values = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#3274e4", linewidth=2, label="y(t)")
+plt.plot(sol.t, sol.y[1], color="#790c9b", linewidth=2, label="y'(t)")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("y, y'")
+plt.title(r"No lineal con exponencial: $y'' + ye^y = \sin(t)$")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+# Ejercicio 13
+
+**Cuerda con fuerza externa**
+
+$$
+y'' = -\pi^2 y + \cos(2\pi t),\quad y(0) = 1,\ y'(0) = 0
+$$
+
+Hacemos el cambio de variable $v = y'$, entonces el sistema de primer orden es:
+
+$$
+\begin{cases}
+y' = v \\
+v' = -\pi^2 y + \cos(2\pi t) \\
+y(0) = 1, \quad v(0) = 0
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+def f(t, Y):
+    y, v = Y
+    return [v, -np.pi**2 * y + np.cos(2*np.pi*t)]
+
+t0, tf = 0, 10
+s0 = [1, 0]
+t_values = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#e4334a", linewidth=2, label="y(t)")
+plt.plot(sol.t, sol.y[1], color="#1ec4c4", linewidth=2, label="y'(t)")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("y, y'")
+plt.title(r"Cuerda con fuerza externa: $y'' = -\pi^2 y + \cos(2\pi t)$")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+# Ejercicio 14
+
+**EDO homogénea de tercer orden**
+
+$$
+y''' - 3y'' + 3y' - y = 0,\quad y(0) = 1,\ y'(0) = 0,\ y''(0) = 1
+$$
+
+Hacemos el cambio de variable $v = y'$ y $w = y''$, entonces el sistema de primer orden es:
+
+$$
+\begin{cases}
+y' = v \\
+v' = w \\
+w' = 3w - 3v + y \\
+y(0) = 1, \quad v(0) = 0, \quad w(0) = 1
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+def f(t, Y):
+    y, v, w = Y
+    return [v, w, 3*w - 3*v + y]
+
+t0, tf = 0, 5
+s0 = [1, 0, 1]
+t_values = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#f8830f", linewidth=2, label="y(t)")
+plt.plot(sol.t, sol.y[1], color="#198b48", linewidth=2, label="y'(t)")
+plt.plot(sol.t, sol.y[2], color="#3274e4", linewidth=2, label="y''(t)")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("y, y', y''")
+plt.title(r"EDO homogénea tercer orden: $y''' - 3y'' + 3y' - y = 0$")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+# Ejercicio 15
+
+**EDO de tercer orden con término no lineal**
+
+$$
+y''' + y^2 = 0,\quad y(0) = 1,\ y'(0) = 0,\ y''(0) = 0
+$$
+
+Hacemos el cambio de variable $v = y'$ y $w = y''$, entonces el sistema de primer orden es:
+
+$$
+\begin{cases}
+y' = v \\
+v' = w \\
+w' = -y^2 \\
+y(0) = 1, \quad v(0) = 0, \quad w(0) = 0
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+def f(t, Y):
+    y, v, w = Y
+    return [v, w, -y**2]
+
+t0, tf = 0, 10
+s0 = [1, 0, 0]
+t_values = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#f8830f", linewidth=2, label="y(t)")
+plt.plot(sol.t, sol.y[1], color="#198b48", linewidth=2, label="y'(t)")
+plt.plot(sol.t, sol.y[2], color="#3274e4", linewidth=2, label="y''(t)")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("y, y', y''")
+plt.title(r"Tercer orden no lineal: $y''' + y^2 = 0$")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+# Ejercicio 16
+
+**Oscilador cúbico forzado**
+
+$$
+y''' + y'' + y^3 = \cos(t),\quad y(0) = 0,\ y'(0) = 1,\ y''(0) = 0
+$$
+
+Hacemos el cambio de variable $v = y'$ y $w = y''$, entonces el sistema de primer orden es:
+
+$$
+\begin{cases}
+y' = v \\
+v' = w \\
+w' = \cos(t) - w - y^3 \\
+y(0) = 0, \quad v(0) = 1, \quad w(0) = 0
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+def f(t, Y):
+    y, v, w = Y
+    return [v, w, np.cos(t) - w - y**3]
+
+t0, tf = 0, 15
+s0 = [0, 1, 0]
+t_values = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#790c9b", linewidth=2, label="y(t)")
+plt.plot(sol.t, sol.y[1], color="#e4334a", linewidth=2, label="y'(t)")
+plt.plot(sol.t, sol.y[2], color="#1ec4c4", linewidth=2, label="y''(t)")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("y, y', y''")
+plt.title(r"Oscilador cúbico forzado: $y''' + y'' + y^3 = \cos(t)$")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+# Ejercicio 17
+
+**Ecuación tipo dispersión (Korteweg-de Vries simplificada)**
+
+$$
+y''' - 6yy' = 0,\quad y(0) = 2,\ y'(0) = 0,\ y''(0) = -1
+$$
+
+Hacemos el cambio de variable $v = y'$ y $w = y''$, entonces el sistema de primer orden es:
+
+$$
+\begin{cases}
+y' = v \\
+v' = w \\
+w' = 6yv \\
+y(0) = 2, \quad v(0) = 0, \quad w(0) = -1
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+def f(t, Y):
+    y, v, w = Y
+    return [v, w, 6*y*v]
+
+t0, tf = 0, 5
+s0 = [2, 0, -1]
+t_values = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#f8830f", linewidth=2, label="y(t)")
+plt.plot(sol.t, sol.y[1], color="#198b48", linewidth=2, label="y'(t)")
+plt.plot(sol.t, sol.y[2], color="#3274e4", linewidth=2, label="y''(t)")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("y, y', y''")
+plt.title(r"KdV simplificada: $y''' - 6yy' = 0$")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+# Ejercicio 18
+
+**Modelo no lineal de conducción**
+
+$$
+y''' = -y y'' + y',\quad y(0) = 1,\ y'(0) = 0,\ y''(0) = -1
+$$
+
+Hacemos el cambio de variable $v = y'$ y $w = y''$, entonces el sistema de primer orden es:
+
+$$
+\begin{cases}
+y' = v \\
+v' = w \\
+w' = -yw + v \\
+y(0) = 1, \quad v(0) = 0, \quad w(0) = -1
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+def f(t, Y):
+    y, v, w = Y
+    return [v, w, -y*w + v]
+
+t0, tf = 0, 10
+s0 = [1, 0, -1]
+t_values = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#790c9b", linewidth=2, label="y(t)")
+plt.plot(sol.t, sol.y[1], color="#e4334a", linewidth=2, label="y'(t)")
+plt.plot(sol.t, sol.y[2], color="#1ec4c4", linewidth=2, label="y''(t)")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("y, y', y''")
+plt.title(r"Modelo no lineal: $y''' = -yy'' + y'$")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+# Ejercicio 19
+
+Una persona abre una cuenta bancaria con un saldo inicial de $2000$ dólares. Sea $b(t)$ el saldo en la cuenta en el tiempo t. Así, $b(0) = 2000$. El banco paga intereses a una tasa continua del $5\%$ anual. La persona realiza depósitos en la cuenta a una tasa continua de $s(t)$ dólares por año. Supogamos que $s(0) = 500$ y que $s(t)$ está aumentando a una tasa continua del $4\%$ anual (la persona puede ahorrar más conforme aumenta su ingreso con el tiempo). Brinda el sistema de ecuaciones diferenciales ordinarias y gráfica la solución $b(t)$ y $s(t)$.
+
+El sistema de ecuaciones diferenciales es:
+
+$$
+\begin{cases}
+b'(t) = 0.05\, b(t) + s(t) \\
+s'(t) = 0.04\, s(t) \\
+b(0) = 2000, \quad s(0) = 500
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+def f(t, Y):
+    b, s = Y
+    return [0.05*b + s, 0.04*s]
+
+t0, tf = 0, 30
+s0 = [2000, 500]
+t_values = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#f8830f", linewidth=2, label="b(t) — Saldo")
+plt.plot(sol.t, sol.y[1], color="#198b48", linewidth=2, label="s(t) — Depósitos")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t (años)")
+plt.ylabel("Dólares")
+plt.title("Ejercicio 19 — Cuenta bancaria")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+# Ejercicio 20
+
+Aproxima la solución del siguiente sistema de ecuaciones diferenciales ordinarias
+
+\begin{eqnarray}
+x'(t) & = -6 x - 3 y\\
+y'(t) & = -15 x + 6y
+\end{eqnarray}
+
+donde $x(0)= 3$ y $y(0)=2$. Grafica cada una de las funciones y la trayectoria.
+
+El sistema ya está en forma de primer orden:
+
+$$
+\begin{cases}
+x'(t) = -6x - 3y \\
+y'(t) = -15x + 6y \\
+x(0) = 3, \quad y(0) = 2
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+def f(t, Y):
+    x, y = Y
+    return [-6*x - 3*y, -15*x + 6*y]
+
+t0, tf = 0, 5
+s0 = [3, 2]
+t_values = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+# Gráfica de funciones
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#f8830f", linewidth=2, label="x(t)")
+plt.plot(sol.t, sol.y[1], color="#198b48", linewidth=2, label="y(t)")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("x, y")
+plt.title("Ejercicio 20 — Sistema lineal")
+plt.legend()
+plt.grid()
+plt.show()
+
+# Trayectoria
+plt.figure(figsize=(6, 6))
+plt.plot(sol.y[0], sol.y[1], color="#3274e4", linewidth=2, label="Trayectoria")
+plt.scatter([s0[0]], [s0[1]], color="black", s=80, zorder=5, label="Condición inicial")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.axvline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("x")
+plt.ylabel("y")
+plt.title("Ejercicio 20 — Trayectoria")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+# Ejercicio 21
+
+Considera la interacción de dos especies de animales en un hábitat. Considerando que las poblaciones $x(t)$ y $y(t)$ pueden ser modeladas por medio de las ecuaciones
+
+\begin{eqnarray}
+x'(t) & = 1.4 x - y\\
+y'(t) & = -1.25 x + 3.4y
+\end{eqnarray}
+
+donde $x(0)=7$ y $y(0)=3$. Grafica cada una de las funciones que brindan la población de cada especie al tiempo $t$.
+
+El sistema ya está en forma de primer orden:
+
+$$
+\begin{cases}
+x'(t) = 1.4x - y \\
+y'(t) = -1.25x + 3.4y \\
+x(0) = 7, \quad y(0) = 3
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+def f(t, Y):
+    x, y = Y
+    return [1.4*x - y, -1.25*x + 3.4*y]
+
+t0, tf = 0, 5
+s0 = [7, 3]
+t_values = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#f8830f", linewidth=2, label="x(t) — Especie 1")
+plt.plot(sol.t, sol.y[1], color="#198b48", linewidth=2, label="y(t) — Especie 2")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("Población")
+plt.title("Ejercicio 21 — Interacción de dos especies")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+# Ejercicio 22
+
+Aproxima la solución del siguiente sistema de ecuaciones diferenciales ordinarias,
+
+\begin{eqnarray}
+y'_1(t) & = -6.2 +1.1 y_1 - 0.8 y_2\\
+y'_2(t) & = -13.8 +2.1 y_1 -1.2 y_2
+\end{eqnarray}
+
+con los valores iniciales $y_1(0)=11$, $y_2(0)=4$. Grafica cada una de las funciones y la trayectoria.
+
+El sistema ya está en forma de primer orden:
+
+$$
+\begin{cases}
+y_1'(t) = -6.2 + 1.1y_1 - 0.8y_2 \\
+y_2'(t) = -13.8 + 2.1y_1 - 1.2y_2 \\
+y_1(0) = 11, \quad y_2(0) = 4
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+def f(t, Y):
+    y1, y2 = Y
+    return [-6.2 + 1.1*y1 - 0.8*y2, -13.8 + 2.1*y1 - 1.2*y2]
+
+t0, tf = 0, 10
+s0 = [11, 4]
+t_values = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+# Gráfica de funciones
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#f8830f", linewidth=2, label="$y_1(t)$")
+plt.plot(sol.t, sol.y[1], color="#198b48", linewidth=2, label="$y_2(t)$")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("$y_1, y_2$")
+plt.title("Ejercicio 22 — Sistema lineal")
+plt.legend()
+plt.grid()
+plt.show()
+
+# Trayectoria
+plt.figure(figsize=(6, 6))
+plt.plot(sol.y[0], sol.y[1], color="#3274e4", linewidth=2, label="Trayectoria")
+plt.scatter([s0[0]], [s0[1]], color="black", s=80, zorder=5, label="Condición inicial")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.axvline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("$y_1$")
+plt.ylabel("$y_2$")
+plt.title("Ejercicio 22 — Trayectoria")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+<br>
+
+Para cada uno de los sistemas de ecuaciones diferenciales ordinarias no lineales con valor inicial grafica las funciones y las respectivas trayectorias.
+
+# Ejercicio 23
+
+**Sistema logístico con depredación**
+
+$$
+\begin{cases}
+\frac{dx}{dt} = x(1 - x) - xy \\
+\frac{dy}{dt} = -y + xy \\
+x(0) = 0.9,\quad y(0) = 0.1
+\end{cases}
+$$
+
+El sistema ya está en forma de primer orden:
+
+$$
+\begin{cases}
+x'(t) = x(1-x) - xy \\
+y'(t) = -y + xy \\
+x(0) = 0.9, \quad y(0) = 0.1
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+def f(t, Y):
+    x, y = Y
+    return [x*(1-x) - x*y, -y + x*y]
+
+t0, tf = 0, 20
+s0 = [0.9, 0.1]
+t_values = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+# Gráfica de funciones
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#f8830f", linewidth=2, label="x(t)")
+plt.plot(sol.t, sol.y[1], color="#198b48", linewidth=2, label="y(t)")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("x, y")
+plt.title("Ejercicio 23 — Sistema logístico con depredación")
+plt.legend()
+plt.grid()
+plt.show()
+
+# Trayectoria
+plt.figure(figsize=(6, 6))
+plt.plot(sol.y[0], sol.y[1], color="#3274e4", linewidth=2, label="Trayectoria")
+plt.scatter([s0[0]], [s0[1]], color="black", s=80, zorder=5, label="Condición inicial")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.axvline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("x")
+plt.ylabel("y")
+plt.title("Ejercicio 23 — Trayectoria")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+# Ejercicio 24
+
+**Oscilador de Van der Pol**
+
+$$
+\begin{cases}
+\frac{dx}{dt} = y \\
+\frac{dy}{dt} = \mu (1 - x^2)y - x \\
+x(0) = 2,\quad y(0) = 0,\quad \mu = 3
+\end{cases}
+$$
+
+El sistema ya está en forma de primer orden:
+
+$$
+\begin{cases}
+x'(t) = y \\
+y'(t) = \mu(1-x^2)y - x, \quad \mu = 3 \\
+x(0) = 2, \quad y(0) = 0
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+mu = 3
+
+def f(t, Y):
+    x, y = Y
+    return [y, mu*(1 - x**2)*y - x]
+
+t0, tf = 0, 30
+s0 = [2, 0]
+t_values = np.linspace(t0, tf, 1000)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values, method="RK45", max_step=0.01)
+
+# Gráfica de funciones
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#f8830f", linewidth=2, label="x(t)")
+plt.plot(sol.t, sol.y[1], color="#198b48", linewidth=2, label="y(t)")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("x, y")
+plt.title(r"Ejercicio 24 — Oscilador de Van der Pol ($\mu=3$)")
+plt.legend()
+plt.grid()
+plt.show()
+
+# Trayectoria
+plt.figure(figsize=(6, 6))
+plt.plot(sol.y[0], sol.y[1], color="#3274e4", linewidth=2, label="Trayectoria")
+plt.scatter([s0[0]], [s0[1]], color="black", s=80, zorder=5, label="Condición inicial")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.axvline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("x")
+plt.ylabel("y")
+plt.title("Ejercicio 24 — Trayectoria")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+# Ejercicio 25
+
+**Sistema de Lotka-Volterra**
+
+$$
+\begin{cases}
+\frac{dx}{dt} = \alpha x - \beta xy \\
+\frac{dy}{dt} = \delta xy - \gamma y \\
+x(0) = 10,\quad y(0) = 5,\quad \alpha = 1.5,\ \beta = 1,\ \delta = 1,\ \gamma = 3
+\end{cases}
+$$
+
+El sistema ya está en forma de primer orden (Lotka-Volterra):
+
+$$
+\begin{cases}
+x'(t) = \alpha x - \beta xy \\
+y'(t) = \delta xy - \gamma y \\
+x(0) = 10, \quad y(0) = 5, \quad \alpha=1.5,\ \beta=1,\ \delta=1,\ \gamma=3
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+alpha, beta, delta, gamma = 1.5, 1, 1, 3
+
+def f(t, Y):
+    x, y = Y
+    return [alpha*x - beta*x*y, delta*x*y - gamma*y]
+
+t0, tf = 0, 15
+s0 = [10, 5]
+t_values = np.linspace(t0, tf, 1000)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+# Gráfica de funciones
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#f8830f", linewidth=2, label="x(t) — Presas")
+plt.plot(sol.t, sol.y[1], color="#198b48", linewidth=2, label="y(t) — Depredadores")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("Población")
+plt.title("Ejercicio 25 — Lotka-Volterra")
+plt.legend()
+plt.grid()
+plt.show()
+
+# Trayectoria
+plt.figure(figsize=(6, 6))
+plt.plot(sol.y[0], sol.y[1], color="#3274e4", linewidth=2, label="Trayectoria")
+plt.scatter([s0[0]], [s0[1]], color="black", s=80, zorder=5, label="Condición inicial")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.axvline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("x — Presas")
+plt.ylabel("y — Depredadores")
+plt.title("Ejercicio 25 — Trayectoria")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+# Ejercicio 26
+
+**Interacción no lineal seno-coseno**
+
+$$
+\begin{cases}
+\frac{dx}{dt} = \sin(y) - x^3 \\
+\frac{dy}{dt} = \cos(x) - y^2 \\
+x(0) = 1,\quad y(0) = 0
+\end{cases}
+$$
+
+El sistema ya está en forma de primer orden:
+
+$$
+\begin{cases}
+x'(t) = \sin(y) - x^3 \\
+y'(t) = \cos(x) - y^2 \\
+x(0) = 1, \quad y(0) = 0
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+def f(t, Y):
+    x, y = Y
+    return [np.sin(y) - x**3, np.cos(x) - y**2]
+
+t0, tf = 0, 20
+s0 = [1, 0]
+t_values = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+# Gráfica de funciones
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#f8830f", linewidth=2, label="x(t)")
+plt.plot(sol.t, sol.y[1], color="#198b48", linewidth=2, label="y(t)")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("x, y")
+plt.title("Ejercicio 26 — Interacción seno-coseno")
+plt.legend()
+plt.grid()
+plt.show()
+
+# Trayectoria
+plt.figure(figsize=(6, 6))
+plt.plot(sol.y[0], sol.y[1], color="#3274e4", linewidth=2, label="Trayectoria")
+plt.scatter([s0[0]], [s0[1]], color="black", s=80, zorder=5, label="Condición inicial")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.axvline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("x")
+plt.ylabel("y")
+plt.title("Ejercicio 26 — Trayectoria")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+# Ejercicio 27
+
+**FitzHugh-Nagumo (modelo de neurona)**
+
+$$
+\begin{cases}
+\frac{dv}{dt} = v - \frac{v^3}{3} - w + I \\
+\frac{dw}{dt} = 0.08(v + 0.7 - 0.8w) \\
+v(0) = -1,\quad w(0) = 1,\quad I = 0.5
+\end{cases}
+$$
+
+El sistema ya está en forma de primer orden (FitzHugh-Nagumo):
+
+$$
+\begin{cases}
+v'(t) = v - \frac{v^3}{3} - w + I \\
+w'(t) = 0.08(v + 0.7 - 0.8w) \\
+v(0) = -1, \quad w(0) = 1, \quad I = 0.5
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+I = 0.5
+
+def f(t, Y):
+    v, w = Y
+    return [v - v**3/3 - w + I, 0.08*(v + 0.7 - 0.8*w)]
+
+t0, tf = 0, 100
+s0 = [-1, 1]
+t_values = np.linspace(t0, tf, 2000)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+# Gráfica de funciones
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#f8830f", linewidth=2, label="v(t)")
+plt.plot(sol.t, sol.y[1], color="#198b48", linewidth=2, label="w(t)")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("v, w")
+plt.title("Ejercicio 27 — FitzHugh-Nagumo")
+plt.legend()
+plt.grid()
+plt.show()
+
+# Trayectoria
+plt.figure(figsize=(6, 6))
+plt.plot(sol.y[0], sol.y[1], color="#3274e4", linewidth=2, label="Trayectoria")
+plt.scatter([s0[0]], [s0[1]], color="black", s=80, zorder=5, label="Condición inicial")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.axvline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("v")
+plt.ylabel("w")
+plt.title("Ejercicio 27 — Trayectoria")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+# Ejercicio 28
+
+**Sistema no autónomo**
+
+$$
+\begin{cases}
+\frac{dx}{dt} = x \sin(t) + y^2 \\
+\frac{dy}{dt} = -y \cos(t) + x \\
+x(0) = 1,\quad y(0) = -1
+\end{cases}
+$$
+
+El sistema ya está en forma de primer orden:
+
+$$
+\begin{cases}
+x'(t) = x\sin(t) + y^2 \\
+y'(t) = -y\cos(t) + x \\
+x(0) = 1, \quad y(0) = -1
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+def f(t, Y):
+    x, y = Y
+    return [x*np.sin(t) + y**2, -y*np.cos(t) + x]
+
+t0, tf = 0, 10
+s0 = [1, -1]
+t_values = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+# Gráfica de funciones
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#f8830f", linewidth=2, label="x(t)")
+plt.plot(sol.t, sol.y[1], color="#198b48", linewidth=2, label="y(t)")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("x, y")
+plt.title("Ejercicio 28 — Sistema no autónomo")
+plt.legend()
+plt.grid()
+plt.show()
+
+# Trayectoria
+plt.figure(figsize=(6, 6))
+plt.plot(sol.y[0], sol.y[1], color="#3274e4", linewidth=2, label="Trayectoria")
+plt.scatter([s0[0]], [s0[1]], color="black", s=80, zorder=5, label="Condición inicial")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.axvline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("x")
+plt.ylabel("y")
+plt.title("Ejercicio 28 — Trayectoria")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+# Ejercicio 29
+
+**Modelo epidemiológico SIR (en este caso no graficar la trayectoria)**
+
+$$
+\begin{cases}
+\frac{dS}{dt} = -\beta S I \\
+\frac{dI}{dt} = \beta S I - \gamma I \\
+\frac{dR}{dt} = \gamma I \\
+S(0) = 0.99,\quad I(0) = 0.01,\quad R(0) = 0,\quad \beta = 0.5,\ \gamma = 0.1
+\end{cases}
+$$
+
+El sistema ya está en forma de primer orden (modelo SIR):
+
+$$
+\begin{cases}
+S'(t) = -\beta SI \\
+I'(t) = \beta SI - \gamma I \\
+R'(t) = \gamma I \\
+S(0) = 0.99,\ I(0) = 0.01,\ R(0) = 0,\quad \beta=0.5,\ \gamma=0.1
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+beta, gamma = 0.5, 0.1
+
+def f(t, Y):
+    S, I, R = Y
+    return [-beta*S*I, beta*S*I - gamma*I, gamma*I]
+
+t0, tf = 0, 100
+s0 = [0.99, 0.01, 0]
+t_values = np.linspace(t0, tf, 1000)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#f8830f", linewidth=2, label="S(t) — Susceptibles")
+plt.plot(sol.t, sol.y[1], color="#e4334a", linewidth=2, label="I(t) — Infectados")
+plt.plot(sol.t, sol.y[2], color="#198b48", linewidth=2, label="R(t) — Recuperados")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t (días)")
+plt.ylabel("Proporción")
+plt.title("Ejercicio 29 — Modelo SIR")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+# Ejercicio 30
+
+**Crecimiento logístico cruzado**
+
+$$
+\begin{cases}
+\frac{dx}{dt} = x(1 - x - 0.5y) \\
+\frac{dy}{dt} = y(1 - y - 0.3x) \\
+x(0) = 0.5,\quad y(0) = 0.2
+\end{cases}
+$$
+
+El sistema ya está en forma de primer orden:
+
+$$
+\begin{cases}
+x'(t) = x(1 - x - 0.5y) \\
+y'(t) = y(1 - y - 0.3x) \\
+x(0) = 0.5, \quad y(0) = 0.2
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+def f(t, Y):
+    x, y = Y
+    return [x*(1 - x - 0.5*y), y*(1 - y - 0.3*x)]
+
+t0, tf = 0, 20
+s0 = [0.5, 0.2]
+t_values = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+# Gráfica de funciones
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#f8830f", linewidth=2, label="x(t)")
+plt.plot(sol.t, sol.y[1], color="#198b48", linewidth=2, label="y(t)")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("x, y")
+plt.title("Ejercicio 30 — Crecimiento logístico cruzado")
+plt.legend()
+plt.grid()
+plt.show()
+
+# Trayectoria
+plt.figure(figsize=(6, 6))
+plt.plot(sol.y[0], sol.y[1], color="#3274e4", linewidth=2, label="Trayectoria")
+plt.scatter([s0[0]], [s0[1]], color="black", s=80, zorder=5, label="Condición inicial")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.axvline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("x")
+plt.ylabel("y")
+plt.title("Ejercicio 30 — Trayectoria")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+# Ejercicio 31
+
+**Movimiento en campo no lineal**
+
+$$
+\begin{cases}
+\frac{dx}{dt} = y \\
+\frac{dy}{dt} = -\sin(x) - 0.5 y \\
+x(0) = \pi/2,\quad y(0) = 0
+\end{cases}
+$$
+
+El sistema ya está en forma de primer orden:
+
+$$
+\begin{cases}
+x'(t) = y \\
+y'(t) = -\sin(x) - 0.5y \\
+x(0) = \pi/2, \quad y(0) = 0
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+def f(t, Y):
+    x, y = Y
+    return [y, -np.sin(x) - 0.5*y]
+
+t0, tf = 0, 20
+s0 = [np.pi/2, 0]
+t_values = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+# Gráfica de funciones
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#f8830f", linewidth=2, label="x(t)")
+plt.plot(sol.t, sol.y[1], color="#198b48", linewidth=2, label="y(t)")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("x, y")
+plt.title(r"Ejercicio 31 — Movimiento en campo no lineal")
+plt.legend()
+plt.grid()
+plt.show()
+
+# Trayectoria
+plt.figure(figsize=(6, 6))
+plt.plot(sol.y[0], sol.y[1], color="#3274e4", linewidth=2, label="Trayectoria")
+plt.scatter([s0[0]], [s0[1]], color="black", s=80, zorder=5, label="Condición inicial")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.axvline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("x")
+plt.ylabel("y")
+plt.title("Ejercicio 31 — Trayectoria")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+# Ejercicio 32
+
+**Sistema no lineal acoplado**
+
+$$
+\begin{cases}
+\frac{dx}{dt} = x(1 - x) - xy^2 \\
+\frac{dy}{dt} = y(1 - y) - x^2y \\
+x(0) = 0.8,\quad y(0) = 0.6
+\end{cases}
+$$
+
+El sistema ya está en forma de primer orden:
+
+$$
+\begin{cases}
+x'(t) = x(1-x) - xy^2 \\
+y'(t) = y(1-y) - x^2y \\
+x(0) = 0.8, \quad y(0) = 0.6
+\end{cases}
+$$
+
+```{python}
+#| code-fold: true
+
+def f(t, Y):
+    x, y = Y
+    return [x*(1-x) - x*y**2, y*(1-y) - x**2*y]
+
+t0, tf = 0, 20
+s0 = [0.8, 0.6]
+t_values = np.linspace(t0, tf, 500)
+
+sol = integrate.solve_ivp(f, [t0, tf], s0, t_eval=t_values)
+
+# Gráfica de funciones
+plt.figure(figsize=(8, 5))
+plt.plot(sol.t, sol.y[0], color="#f8830f", linewidth=2, label="x(t)")
+plt.plot(sol.t, sol.y[1], color="#198b48", linewidth=2, label="y(t)")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("t")
+plt.ylabel("x, y")
+plt.title("Ejercicio 32 — Sistema no lineal acoplado")
+plt.legend()
+plt.grid()
+plt.show()
+
+# Trayectoria
+plt.figure(figsize=(6, 6))
+plt.plot(sol.y[0], sol.y[1], color="#3274e4", linewidth=2, label="Trayectoria")
+plt.scatter([s0[0]], [s0[1]], color="black", s=80, zorder=5, label="Condición inicial")
+plt.axhline(0, color="black", linewidth=0.8, linestyle="--")
+plt.axvline(0, color="black", linewidth=0.8, linestyle="--")
+plt.xlabel("x")
+plt.ylabel("y")
+plt.title("Ejercicio 32 — Trayectoria")
+plt.legend()
+plt.grid()
+plt.show()
+```
